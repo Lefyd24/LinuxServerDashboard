@@ -1,0 +1,23 @@
+{
+  "name": "linux-dashboard",
+  "private": true,
+  "scripts": {
+    "build:css": "npx @tailwindcss/cli -i ./src/input.css -o ./static/css/output.css",
+    "watch:css": "npx @tailwindcss/cli -i ./src/input.css -o ./static/css/output.css --watch",
+    "build:js": "node scripts/copy-xterm-css.mjs && esbuild static/js/terminal.src.js --bundle --format=esm --outfile=static/js/terminal.bundle.js --legal-comments=none",
+    "build:chat": "esbuild static/js/chat.src.js --bundle --format=esm --platform=browser --outfile=static/js/chat.bundle.js --external:./api.js --legal-comments=none",
+    "build": "npm run build:css && npm run build:js && npm run build:chat",
+    "postinstall": "npm run build:js && npm run build:chat"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "marked": "^15.0.7",
+    "@tailwindcss/cli": "^4.2.2",
+    "tailwindcss": "^4.2.2",
+    "@xterm/xterm": "^6.0.0",
+    "@xterm/addon-fit": "^0.11.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

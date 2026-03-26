@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Server Desk</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("ld-theme");
+          document.documentElement.classList.toggle("dark", t !== "light");
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/output.css" />
+    <link rel="stylesheet" href="/static/css/xterm.css" />
+  </head>
+  <body
+    class="h-full min-h-screen bg-slate-100 font-sans text-slate-800 antialiased selection:bg-sky-500/25 dark:bg-slate-950 dark:text-slate-100"
+  >
+    <div class="flex h-full min-h-0 w-full">
+      <aside
+        id="app-sidebar"
+        data-sidebar="expanded"
+        aria-label="SSH connection"
+        class="m-3 flex h-[calc(100dvh-1.5rem)] max-h-[calc(100dvh-1.5rem)] min-h-0 w-[min(20rem,calc(100vw-1.5rem))] shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-[width] duration-200 ease-out dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div
+          id="sidebar-expanded"
+          class="flex min-h-0 min-w-0 flex-1 flex-col"
+        >
+          <div
+            class="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 px-3 py-2.5 dark:border-slate-800"
+          >
+            <div class="flex min-w-0 items-center gap-2">
+              <div
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-sm"
+                aria-hidden="true"
+              >
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3V6a3 3 0 013-3h13.5a3 3 0 013 3v5.25a3 3 0 01-3 3m-16.5 0a3 3 0 003 3h13.5a3 3 0 003-3m-19.5 0v.75a3 3 0 003 3h13.5a3 3 0 003-3v-.75m-19.5-9.75h.008v.008H5.25V4.5z"
+                  />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+                  Server Desk
+                </h1>
+                <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">SSH · files · terminal</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="sidebar-collapse-btn"
+              class="shrink-0 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              aria-label="Collapse sidebar"
+              aria-expanded="true"
+              title="Collapse"
+            >
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18.75 19.5l-7.5-7.5 7.5-7.5m-6 15L5.25 12l7.5-7.5" />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-3 pt-3"
+          >
+        <form id="connect-form" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Host</label>
+            <input
+              name="host"
+              type="text"
+              required
+              placeholder="hostname or IP"
+              class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-sky-400"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Port</label>
+              <input
+                name="port"
+                type="number"
+                value="22"
+                class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-sky-400"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Timeout</label>
+              <input
+                name="connect_timeout_seconds"
+                type="number"
+                min="5"
+                max="300"
+                step="1"
+                placeholder="45s"
+                title="VPN: increase"
+                class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-sky-400"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">User</label>
+            <input
+              name="username"
+              type="text"
+              required
+              class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-sky-400"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Password</label>
+            <input
+              name="password"
+              type="password"
+              autocomplete="off"
+              class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-sky-400"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Private key</label>
+            <textarea
+              name="private_key"
+              rows="2"
+              placeholder="Optional PEM / OpenSSH"
+              class="mt-1 w-full resize-y rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 font-mono text-[11px] leading-snug focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-sky-400"
+            ></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Key passphrase</label>
+            <input
+              name="passphrase"
+              type="password"
+              autocomplete="off"
+              class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-sky-400"
+            />
+          </div>
+          <details
+            class="rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-2 dark:border-slate-800 dark:bg-slate-900/40"
+          >
+            <summary class="cursor-pointer select-none text-xs font-medium text-slate-700 dark:text-slate-300">
+              Jump host
+            </summary>
+            <div class="mt-2 space-y-2">
+              <input
+                name="jump_host"
+                type="text"
+                placeholder="Jump host"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              />
+              <div class="grid grid-cols-2 gap-2">
+                <input
+                  name="jump_port"
+                  type="number"
+                  value="22"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                />
+                <input
+                  name="jump_username"
+                  type="text"
+                  placeholder="Jump user (optional)"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                />
+              </div>
+              <input
+                name="jump_password"
+                type="password"
+                autocomplete="off"
+                placeholder="Jump password (optional)"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+              />
+              <textarea
+                name="jump_private_key"
+                rows="2"
+                placeholder="Jump private key (optional)"
+                class="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              ></textarea>
+              <input
+                name="jump_passphrase"
+                type="password"
+                autocomplete="off"
+                placeholder="Jump key passphrase"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+          </details>
+          <p class="text-[10px] leading-snug text-amber-800 dark:text-amber-400/90">
+            Password <span class="text-slate-400">or</span> private key.
+          </p>
+          <button
+            type="submit"
+            class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1 dark:focus:ring-offset-slate-900"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6a1.5 1.5 0 113 0v4.5M12 12v9m-7.5-4.5h15" />
+            </svg>
+            Connect
+          </button>
+        </form>
+
+        <div
+          id="session-panel"
+          class="mt-4 hidden border-t border-slate-200 pt-3 dark:border-slate-800"
+        >
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            Session
+          </p>
+          <p
+            id="session-health"
+            class="mt-1.5 max-h-28 overflow-y-auto break-words rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 font-mono text-[10px] leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+          ></p>
+          <button
+            type="button"
+            id="disconnect-btn"
+            class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
+              />
+            </svg>
+            Sign out
+          </button>
+        </div>
+          </div>
+        </div>
+
+        <div
+          id="sidebar-collapsed"
+          class="flex h-full min-h-0 flex-1 flex-col items-center gap-3 py-2"
+        >
+          <button
+            type="button"
+            id="sidebar-expand-btn"
+            class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            aria-label="Expand sidebar"
+            aria-expanded="false"
+            title="Expand"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 4.5l7.5 7.5-7.5 7.5m-6-15l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+          <div
+            class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-sm"
+            aria-hidden="true"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3V6a3 3 0 013-3h13.5a3 3 0 013 3v5.25a3 3 0 01-3 3m-16.5 0a3 3 0 003 3h13.5a3 3 0 003-3m-19.5 0v.75a3 3 0 003 3h13.5a3 3 0 003-3v-.75m-19.5-9.75h.008v.008H5.25V4.5z"
+              />
+            </svg>
+          </div>
+          <span
+            id="sidebar-rail-status"
+            class="hidden h-2 w-2 shrink-0 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+            title="Connected"
+            aria-hidden="true"
+          ></span>
+        </div>
+      </aside>
+
+      <main class="m-3 ml-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <header
+          class="flex flex-wrap items-center gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800"
+        >
+          <nav class="flex flex-1 flex-wrap gap-2" id="tabs" aria-label="Views">
+            <button
+              type="button"
+              data-tab="files"
+              class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"
+                />
+              </svg>
+              Files
+            </button>
+            <button
+              type="button"
+              data-tab="terminal"
+              class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9v6m3-6v6m3-6v6M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" />
+              </svg>
+              Terminal
+            </button>
+            <button
+              type="button"
+              data-tab="cron"
+              class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Cron
+            </button>
+            <button
+              type="button"
+              data-tab="services"
+              class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"
+                />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Services
+            </button>
+          </nav>
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-utilities"
+              class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Shortcuts
+            </button>
+            <button
+              type="button"
+              id="btn-theme"
+              class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              title="Light / dark"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+                />
+              </svg>
+              Theme
+            </button>
+          </div>
+        </header>
+
+        <div
+          id="banner"
+          class="hidden px-6 py-3 text-sm font-medium text-slate-800 dark:text-slate-100"
+        ></div>
+
+        <div
+          id="panel-files"
+          class="tab-panel hidden flex max-h-[calc(100dvh-5.5rem)] min-h-0 flex-1 flex-col overflow-hidden p-5 lg:max-h-[calc(100dvh-6rem)] lg:flex-row lg:gap-5"
+        >
+          <div
+            id="files-dropzone"
+            class="flex min-h-0 min-w-0 max-h-[calc(100dvh-8rem)] flex-1 flex-col overflow-hidden rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 transition lg:max-h-[calc(100dvh-7rem)] dark:border-slate-700 dark:bg-slate-950/30"
+          >
+            <div class="flex flex-wrap items-center gap-2 border-b border-slate-200/80 px-4 py-3 dark:border-slate-800">
+              <button
+                type="button"
+                id="nav-up"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                Up
+              </button>
+              <button
+                type="button"
+                id="refresh-dir"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+                  />
+                </svg>
+                Refresh
+              </button>
+              <input type="file" id="file-upload-input" class="hidden" multiple />
+              <button
+                type="button"
+                id="btn-upload"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <svg class="h-4 w-4 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                Upload
+              </button>
+              <button
+                type="button"
+                id="btn-download-selected"
+                disabled
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <svg class="h-4 w-4 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                Download
+              </button>
+              <p class="ml-auto text-xs text-slate-500 dark:text-slate-500">Drop files here to upload to this folder</p>
+            </div>
+            <nav
+              id="files-breadcrumb"
+              class="flex flex-wrap items-center gap-1 border-b border-slate-200/80 px-4 py-2.5 text-sm dark:border-slate-800"
+              aria-label="Path"
+            ></nav>
+            <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <table class="w-full border-collapse text-left text-sm">
+                <thead class="sticky top-0 z-10 border-b border-slate-200 bg-white/95 text-xs font-semibold uppercase tracking-wide text-slate-500 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 dark:text-slate-400">
+                  <tr>
+                    <th class="px-4 py-2.5">Name</th>
+                    <th class="hidden w-28 px-4 py-2.5 sm:table-cell">Size</th>
+                    <th class="hidden w-44 px-4 py-2.5 md:table-cell">Modified</th>
+                  </tr>
+                </thead>
+                <tbody id="dir-list" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+          <div
+            class="mt-5 flex min-h-0 max-h-[calc(100dvh-8rem)] w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/50 lg:mt-0 lg:max-h-[calc(100dvh-7rem)] lg:w-[min(100%,28rem)] dark:border-slate-800 dark:bg-slate-950/40"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+              <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Preview</h2>
+              <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <span class="hidden sm:inline">View</span>
+                <select
+                  id="file-preview-mode"
+                  class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  <option value="auto">Auto (logs show end)</option>
+                  <option value="head">Start of file</option>
+                  <option value="tail">End of file</option>
+                </select>
+              </label>
+            </div>
+            <pre
+              id="file-preview"
+              class="min-h-0 flex-1 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-slate-700 dark:text-slate-300"
+            ></pre>
+          </div>
+        </div>
+
+        <div
+          id="panel-terminal"
+          class="tab-panel hidden flex min-h-0 flex-1 flex-col gap-3 p-5"
+        >
+          <div class="flex items-start gap-3 rounded-xl border border-slate-200 bg-sky-50/80 px-4 py-3 text-sm text-sky-900 dark:border-slate-800 dark:bg-sky-950/30 dark:text-sky-100">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+            </svg>
+            <p class="leading-relaxed">
+              Runs on the remote host as your SSH user.
+              <span class="font-medium">Copy:</span>
+              Ctrl+Shift+C (⌘⇧C on Mac).
+              <span class="font-medium">Paste:</span>
+              Ctrl+Shift+V or right-click. The session stays alive when you switch tabs.
+            </p>
+          </div>
+          <div
+            id="terminal-host"
+            class="min-h-[420px] flex-1 overflow-hidden rounded-xl border border-slate-200 bg-slate-950 shadow-inner dark:border-slate-800"
+          ></div>
+        </div>
+
+        <div id="panel-cron" class="tab-panel hidden flex-1 overflow-auto p-6">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Scheduled tasks</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Crontab for the connected user</p>
+            </div>
+            <button
+              type="button"
+              id="refresh-cron"
+              class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+                />
+              </svg>
+              Refresh
+            </button>
+          </div>
+          <pre
+            id="cron-out"
+            class="max-h-[calc(100vh-12rem)] overflow-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-50 p-5 font-mono text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+          ></pre>
+        </div>
+
+        <div id="panel-services" class="tab-panel hidden flex-1 flex-col overflow-hidden p-6">
+          <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-white">System services</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">systemd units reported by <span class="font-mono text-xs">list-units</span></p>
+            </div>
+            <div class="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
+              <input
+                id="service-filter"
+                type="search"
+                placeholder="Search by name or description…"
+                class="min-w-[14rem] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:flex-none sm:min-w-[18rem]"
+              />
+              <button
+                type="button"
+                id="refresh-services"
+                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+                  />
+                </svg>
+                Refresh
+              </button>
+            </div>
+          </div>
+          <div
+            id="services-grid"
+            class="grid max-h-[min(56vh,520px)] grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3"
+          ></div>
+          <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-950/50">
+            <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+              <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Unit configuration</h3>
+              <span class="text-xs text-slate-500 dark:text-slate-500">systemctl cat</span>
+            </div>
+            <pre
+              id="service-cat"
+              class="max-h-[32vh] overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed text-slate-700 dark:text-slate-300"
+            ></pre>
+          </div>
+        </div>
+
+        <div
+          id="empty-state"
+          class="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center"
+        >
+          <div
+            class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 to-indigo-100 text-sky-700 dark:from-sky-950 dark:to-indigo-950 dark:text-sky-300"
+          >
+            <svg class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"
+              />
+            </svg>
+          </div>
+          <div>
+            <p class="text-lg font-semibold text-slate-800 dark:text-slate-100">Connect to get started</p>
+            <p class="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
+              Sign in with SSH on the left. Then browse files, transfer data, open a terminal, inspect cron jobs, and review services.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div
+      id="modal-utilities"
+      class="fixed inset-0 z-50 hidden bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/50"
+    >
+      <div
+        class="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+        role="dialog"
+        aria-labelledby="utilities-title"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 id="utilities-title" class="text-lg font-semibold text-slate-900 dark:text-white">Folder shortcuts</h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Quick-access tabs for paths you use often</p>
+          </div>
+          <button
+            type="button"
+            id="modal-utilities-close"
+            class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Close"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p class="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          Add a tab that opens the file browser at a fixed folder (for example Nginx
+          <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">/etc/nginx/sites-available</code>
+          ). Stored in this browser only.
+        </p>
+        <div id="utilities-list" class="mt-5 space-y-2"></div>
+        <form id="utility-add-form" class="mt-6 space-y-4 border-t border-slate-200 pt-5 dark:border-slate-700">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">New shortcut</h3>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Label</label>
+            <input
+              name="label"
+              required
+              placeholder="Nginx sites"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Folder path</label>
+            <input
+              name="path"
+              required
+              placeholder="/etc/nginx/sites-available"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <input type="checkbox" name="lockRoot" value="on" class="rounded border-slate-300" />
+            Stay inside this folder
+          </label>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-sky-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500"
+          >
+            Add shortcut tab
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="file-context-menu"
+      class="fixed z-[90] hidden min-w-[11rem] rounded-xl border border-slate-200 bg-white py-1 text-sm shadow-xl dark:border-slate-700 dark:bg-slate-900"
+      role="menu"
+    >
+      <button
+        type="button"
+        id="file-ctx-add-chat"
+        class="block w-full px-4 py-2.5 text-left text-slate-800 transition hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800"
+        role="menuitem"
+      >
+        Add to chat
+      </button>
+    </div>
+
+    <div class="pointer-events-none fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-3">
+      <div
+        id="chat-panel"
+        class="pointer-events-auto hidden flex h-[min(36rem,78dvh)] w-[min(calc(100vw-1.25rem),34rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
+        <div class="flex items-center justify-between border-b border-slate-200 px-3 py-2.5 dark:border-slate-800">
+          <div class="min-w-0 pr-2">
+            <h2 class="text-xs font-semibold text-slate-900 dark:text-white">Assistant</h2>
+            <p id="chat-model-sub" class="truncate text-[10px] text-slate-500 dark:text-slate-400">
+              Ollama
+            </p>
+          </div>
+          <button
+            type="button"
+            id="chat-close"
+            class="shrink-0 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Close chat"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <label class="flex cursor-pointer items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-400">
+              <input
+                id="chat-stream-toggle"
+                type="checkbox"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+              />
+              Stream
+            </label>
+            <button
+              type="button"
+              id="chat-stream-reset"
+              class="text-[10px] font-medium text-slate-400 underline decoration-dotted hover:text-slate-600 dark:hover:text-slate-300"
+              title="Use server default (env LINUX_DASHBOARD_OLLAMA_STREAM)"
+            >
+              Default
+            </button>
+          </div>
+        </div>
+        <div class="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Context</span>
+            <button
+              type="button"
+              id="chat-clear-context"
+              class="text-[10px] font-medium text-sky-600 hover:underline dark:text-sky-400"
+            >
+              Clear
+            </button>
+          </div>
+          <div id="chat-context-list" class="mt-1.5 max-h-[5.5rem] space-y-1 overflow-y-auto"></div>
+        </div>
+        <div
+          id="chat-messages"
+          class="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-2.5 py-2"
+        ></div>
+        <div class="border-t border-slate-200 p-2.5 dark:border-slate-800">
+          <textarea
+            id="chat-input"
+            rows="2"
+            placeholder="Ask about your server, files, or services…"
+            class="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[12px] leading-snug focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+          ></textarea>
+          <div class="mt-1.5 flex justify-between gap-2">
+            <button
+              type="button"
+              id="chat-clear-transcript"
+              class="rounded-lg px-2 py-1.5 text-[11px] font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              Clear chat
+            </button>
+            <button
+              type="button"
+              id="chat-send"
+              class="rounded-lg bg-sky-600 px-3 py-1.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-sky-500"
+            >
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="chat-fab"
+        class="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
+        aria-label="Open assistant"
+        aria-expanded="false"
+      >
+        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <script type="module" src="/static/js/app.js"></script>
+  </body>
+</html>
