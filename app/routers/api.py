@@ -1,4 +1,5 @@
 import asyncio
+import mimetypes
 import posixpath
 from urllib.parse import quote
 
@@ -181,6 +182,38 @@ async def files_download(
     return StreamingResponse(
         body(),
         media_type="application/octet-stream",
+        headers={"Content-Disposition": disp},
+    )
+
+
+@router.get("/connections/{connection_id}/files/preview")
+async def files_preview(
+    connection_id: str,
+    path: str = Query(..., min_length=1, description="Absolute remote file path"),
+):
+    entry = _session(connection_id)
+    norm = linux_ops.normalize_remote_path(path)
+    raw_name = posixpath.basename(norm) or "preview"
+    ascii_name = raw_name.encode("ascii", "replace").decode("ascii").replace('"', "_") or "preview"
+    disp = f'inline; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(raw_name)}'
+    media_type = mimetypes.guess_type(raw_name)[0] or "application/octet-stream"
+
+    try:
+        await linux_ops.ensure_remote_regular_file(entry.conn, norm)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e)) from e
+    except asyncio.TimeoutError as e:
+        raise HTTPException(status_code=504, detail="SFTP timed out") from e
+    except (OSError, asyncssh.Error) as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+
+    async def body():
+        async for chunk in linux_ops.download_file_stream(entry.conn, norm):
+            yield chunk
+
+    return StreamingResponse(
+        body(),
+        media_type=media_type,
         headers={"Content-Disposition": disp},
     )
 
