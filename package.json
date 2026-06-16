@@ -4,20 +4,41 @@
   "scripts": {
     "build:css": "npx @tailwindcss/cli -i ./src/input.css -o ./static/css/output.css",
     "watch:css": "npx @tailwindcss/cli -i ./src/input.css -o ./static/css/output.css --watch",
+    "build:app": "esbuild static/js/app.js --bundle --format=esm --platform=browser --outfile=static/js/app.bundle.js --legal-comments=none",
+    "watch:app": "esbuild static/js/app.js --bundle --format=esm --platform=browser --outfile=static/js/app.bundle.js --legal-comments=none --watch",
     "build:js": "node scripts/copy-xterm-css.mjs && esbuild static/js/terminal.src.js --bundle --format=esm --outfile=static/js/terminal.bundle.js --legal-comments=none",
+    "watch:js": "node scripts/copy-xterm-css.mjs && esbuild static/js/terminal.src.js --bundle --format=esm --outfile=static/js/terminal.bundle.js --legal-comments=none --watch",
     "build:chat": "esbuild static/js/chat.src.js --bundle --format=esm --platform=browser --outfile=static/js/chat.bundle.js --external:./api.js --legal-comments=none",
-    "build": "npm run build:css && npm run build:js && npm run build:chat",
-    "postinstall": "npm run build:js && npm run build:chat"
+    "watch:chat": "esbuild static/js/chat.src.js --bundle --format=esm --platform=browser --outfile=static/js/chat.bundle.js --external:./api.js --legal-comments=none --watch",
+    "build": "npm run build:css && npm run build:app && npm run build:js && npm run build:chat",
+    "dev": "concurrently \"npm run watch:css\" \"npm run watch:app\" \"npm run watch:js\" \"npm run watch:chat\"",
+    "postinstall": "npm run build:app && npm run build:js && npm run build:chat"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.10.3",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.11",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.12.3",
+    "@codemirror/search": "^6.7.0",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.43.0",
+    "@tailwindcss/cli": "^4.2.2",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.2",
     "dompurify": "^3.2.4",
     "marked": "^15.0.7",
-    "@tailwindcss/cli": "^4.2.2",
+    "split.js": "^1.6.5",
+    "tabulator-tables": "^6.4.0",
     "tailwindcss": "^4.2.2",
-    "@xterm/xterm": "^6.0.0",
-    "@xterm/addon-fit": "^0.11.0"
+    "toastify-js": "^1.12.0"
   },
   "devDependencies": {
+    "concurrently": "^9.2.1",
     "esbuild": "^0.25.0"
   }
 }

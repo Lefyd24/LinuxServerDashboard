@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" class="h-full dark">
   <head>
     <meta charset="UTF-8" />
@@ -19,7 +19,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/static/css/output.css" />
-    <link rel="stylesheet" href="/static/css/xterm.css" />
+    <link rel="stylesheet" href="/static/css/xterm.css" />    
   </head>
   <body
     class="h-full min-h-screen bg-slate-100 font-sans text-slate-800 antialiased selection:bg-sky-500/25 dark:bg-slate-950 dark:text-slate-100"
@@ -200,6 +200,7 @@
           </p>
           <button
             type="submit"
+            id="connect-btn"
             class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1 dark:focus:ring-offset-slate-900"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -223,7 +224,7 @@
           <button
             type="button"
             id="disconnect-btn"
-            class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
           >
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path
@@ -366,7 +367,7 @@
 
         <div
           id="panel-files"
-          class="tab-panel hidden flex max-h-[calc(100dvh-5.5rem)] min-h-0 flex-1 flex-col overflow-hidden p-5 lg:max-h-[calc(100dvh-6rem)] lg:flex-row lg:gap-5"
+          class="tab-panel hidden flex max-h-[calc(100dvh-5.5rem)] min-h-0 flex-1 flex-col overflow-y-auto xl:overflow-hidden p-5 lg:max-h-[calc(100dvh-6rem)] lg:flex-row lg:gap-5"
         >
           <div
             id="files-dropzone"
@@ -426,40 +427,57 @@
               class="flex flex-wrap items-center gap-1 border-b border-slate-200/80 px-4 py-2.5 text-sm dark:border-slate-800"
               aria-label="Path"
             ></nav>
-            <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              <table class="w-full border-collapse text-left text-sm">
-                <thead class="sticky top-0 z-10 border-b border-slate-200 bg-white/95 text-xs font-semibold uppercase tracking-wide text-slate-500 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 dark:text-slate-400">
-                  <tr>
-                    <th class="px-4 py-2.5">Name</th>
-                    <th class="hidden w-28 px-4 py-2.5 sm:table-cell">Size</th>
-                    <th class="hidden w-44 px-4 py-2.5 md:table-cell">Modified</th>
-                  </tr>
-                </thead>
-                <tbody id="dir-list" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-              </table>
+            <div class="border-b border-slate-200/80 px-4 py-3 dark:border-slate-800">
+              <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex min-w-0 items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">Explorer</p>
+                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">Remote file browser</p>
+                  </div>
+                  <span id="file-count-pill" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">0 items</span>
+                </div>
+                <div class="relative lg:w-[18rem] lg:max-w-[35%] lg:min-w-[10rem]">
+                  <label class="sr-only" for="file-search">Search files</label>
+                  <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m1.85-5.15a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+                  </svg>
+                  <input
+                    id="file-search"
+                    type="search"
+                    placeholder="Filter current folder..."
+                    class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-800 shadow-sm outline-none ring-0 transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="min-h-0 flex-1 overflow-hidden overscroll-contain !max-h-[20vh] lg:!max-h-none">
+              <div id="file-table" class="h-full w-full" style="border:none"></div>
             </div>
           </div>
           <div
-            class="mt-5 flex min-h-0 max-h-[calc(100dvh-8rem)] w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/50 lg:mt-0 lg:max-h-[calc(100dvh-7rem)] lg:w-[min(100%,28rem)] dark:border-slate-800 dark:bg-slate-950/40"
+            id="file-viewer-div"
+            class="mt-5 flex min-h-0 max-h-[calc(100dvh-8rem)] w-full shrink-0 flex-col overflow-y-auto xl:overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/50 lg:mt-0 lg:max-h-[calc(100dvh-7rem)] lg:w-2/3 dark:border-slate-800 dark:bg-slate-950/40"
           >
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-              <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Preview</h2>
-              <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                <span class="hidden sm:inline">View</span>
-                <select
-                  id="file-preview-mode"
-                  class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                >
-                  <option value="auto">Auto (logs show end)</option>
-                  <option value="head">Start of file</option>
-                  <option value="tail">End of file</option>
-                </select>
-              </label>
+            <div id="file-preview-toolbar-template" class="hidden px-4 pt-4">
+              <div id="file-preview-mode-control" class="hidden">
+                <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                  <span class="hidden sm:inline">View</span>
+                  <select
+                    id="file-preview-mode"
+                    class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  >
+                    <option value="auto">Auto (logs show end)</option>
+                    <option value="head">Start of file</option>
+                    <option value="tail">End of file</option>
+                  </select>
+                </label>
+              </div>
             </div>
-            <pre
+            <div
               id="file-preview"
-              class="min-h-0 flex-1 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-slate-700 dark:text-slate-300"
-            ></pre>
+              data-preview-kind="empty"
+              class="file-preview-host min-h-0 flex-1 overflow-y-auto xl:overflow-hidden p-0 text-slate-700 dark:text-slate-300"
+            ></div>
           </div>
         </div>
 
@@ -485,12 +503,49 @@
           ></div>
         </div>
 
-        <div id="panel-cron" class="tab-panel hidden flex-1 overflow-auto p-6">
+        <div id="panel-cron" class="tab-panel hidden flex-1 overflow-y-auto p-6">
           <div class="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Scheduled tasks</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400">Crontab for the connected user</p>
             </div>
+            <div>
+            <button
+              type="button"
+              id="open-cron-file"
+              class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M14 2H7a2 2 0 00-2 2v16a2 2 0 002 2h10a2 2 0 002-2V7l-5-5z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M14 2v5h5"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 13l2 2-2 2"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M13 17h3"
+                />
+              </svg>
+
+              Open Cron file
+            </button>
             <button
               type="button"
               id="refresh-cron"
@@ -506,54 +561,119 @@
               Refresh
             </button>
           </div>
-          <pre
-            id="cron-out"
-            class="max-h-[calc(100vh-12rem)] overflow-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-50 p-5 font-mono text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
-          ></pre>
-        </div>
-
-        <div id="panel-services" class="tab-panel hidden flex-1 flex-col overflow-hidden p-6">
-          <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 class="text-lg font-semibold text-slate-900 dark:text-white">System services</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400">systemd units reported by <span class="font-mono text-xs">list-units</span></p>
-            </div>
-            <div class="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
-              <input
-                id="service-filter"
-                type="search"
-                placeholder="Search by name or description…"
-                class="min-w-[14rem] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:flex-none sm:min-w-[18rem]"
-              />
-              <button
-                type="button"
-                id="refresh-services"
-                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
-              >
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
-                  />
-                </svg>
-                Refresh
-              </button>
-            </div>
           </div>
           <div
-            id="services-grid"
-            class="grid max-h-[min(56vh,520px)] grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3"
+            id="cron-out"
+            class="overflow-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-50 font-mono text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
           ></div>
-          <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-950/50">
-            <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-              <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Unit configuration</h3>
-              <span class="text-xs text-slate-500 dark:text-slate-500">systemctl cat</span>
+        </div>
+
+        <div id="panel-services" class="tab-panel hidden flex-1 flex-col overflow-y-auto p-4 sm:p-6 max-h-[calc(100dvh-8rem)] lg:max-h-[calc(100dvh-7rem)]">
+          <div class="services-shell flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <section class="services-hero rounded-3xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50 to-slate-100/80 p-5 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
+              <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+                      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">System services</h2>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">Monitor and inspect systemd unit files</p>
+                    </div>
+                  </div>
+                  <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+                    Live units reported by <span class="font-mono text-xs text-slate-700 dark:text-slate-300">list-units</span>.
+                    Use the filters below to narrow the grid and inspect a selected unit.
+                  </p>
+                </div>
+                <div id="services-summary" class="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:min-w-[22rem]">
+                  <div class="service-stat">
+                    <span class="service-stat-label">Total</span>
+                    <strong id="services-total-count" class="service-stat-value">0</strong>
+                  </div>
+                  <div class="service-stat" data-tone="running">
+                    <span class="service-stat-label">Running</span>
+                    <strong id="services-running-count" class="service-stat-value">0</strong>
+                  </div>
+                  <div class="service-stat" data-tone="exited">
+                    <span class="service-stat-label">Exited</span>
+                    <strong id="services-exited-count" class="service-stat-value">0</strong>
+                  </div>
+                  <div class="service-stat" data-tone="failed">
+                    <span class="service-stat-label">Failed</span>
+                    <strong id="services-failed-count" class="service-stat-value">0</strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="rounded-3xl border border-slate-200/80 bg-white/90 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+              <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center">
+                  <label class="service-search-wrap">
+                    <svg class="service-search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z" />
+                    </svg>
+                    <input
+                      id="service-filter"
+                      type="search"
+                      placeholder="Search by unit name or description..."
+                      class="service-search-input"
+                    />
+                  </label>
+                  <div id="service-status-filters" class="flex flex-wrap gap-2" aria-label="Filter services by status">
+                    <button type="button" class="service-filter-chip is-active" data-service-status="all" aria-pressed="true">All</button>
+                    <button type="button" class="service-filter-chip" data-service-status="running" aria-pressed="false">Running</button>
+                    <button type="button" class="service-filter-chip" data-service-status="exited" aria-pressed="false">Exited</button>
+                    <button type="button" class="service-filter-chip" data-service-status="failed" aria-pressed="false">Failed</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <p id="services-results-label" class="text-xs font-medium uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">0 services</p>
+                  <button
+                    type="button"
+                    id="refresh-services"
+                    class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+                  >
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+                      />
+                    </svg>
+                    Refresh
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <div class="grid min-h-0 flex-1 gap-4 overflow-y-auto xl:grid-cols-[minmax(0,1.65fr)_minmax(22rem,0.95fr)]">
+              <section class="flex min-h-0 flex-col overflow-y-auto rounded-3xl border border-slate-200/80 bg-white/90 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 max-h-[45vh] xl:max-h-[65dvh]">
+                <div
+                  id="services-grid"
+                  class="grid min-h-0 flex-1 auto-rows-max grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 2xl:grid-cols-3"
+                ></div>
+              </section>
+
+              <aside class="min-h-0 overflow-y-auto rounded-3xl border border-slate-200/80 bg-slate-50/80 shadow-sm dark:border-slate-800 dark:bg-slate-950/50" id="inspector-viewer-panel">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 px-5 py-4 dark:border-slate-800">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">Inspector</p>
+                    <h3 id="service-inspector-title" class="mt-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">Select a service</h3>
+                  </div>
+                  <span class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">systemctl cat</span>
+                </div>
+                <pre
+                  id="service-cat"
+                  class="service-inspector-code min-h-[20rem] overflow-auto whitespace-pre-wrap p-5 font-mono text-xs leading-relaxed text-slate-700 dark:text-slate-300"
+                >Select a service and click "View unit file" to inspect the loaded unit configuration.</pre>
+              </aside>
             </div>
-            <pre
-              id="service-cat"
-              class="max-h-[32vh] overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed text-slate-700 dark:text-slate-300"
-            ></pre>
           </div>
         </div>
 
@@ -644,6 +764,52 @@
             Add shortcut tab
           </button>
         </form>
+      </div>
+    </div>
+
+    <div
+      id="modal-cron-file"
+      class="fixed inset-0 z-50 hidden bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/50"
+    >
+      <div
+        class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+        role="dialog"
+        aria-labelledby="cron-file-title"
+        aria-modal="true"
+      >
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5 dark:border-slate-700">
+          <div>
+            <h2 id="cron-file-title" class="text-lg font-semibold text-slate-900 dark:text-white">User crontab</h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Raw output from <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">crontab -l</code>
+            </p>
+          </div>
+          <button
+            type="button"
+            id="modal-cron-file-close"
+            class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Close cron file modal"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-3 dark:border-slate-700">
+          <button
+            type="button"
+            id="modal-cron-file-copy"
+            class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Copy contents
+          </button>
+        </div>
+        <div class="min-h-0 flex-1 overflow-auto bg-slate-50 p-6 dark:bg-slate-950">
+          <pre
+            id="cron-file-content"
+            class="min-h-full whitespace-pre-wrap break-words rounded-2xl border border-slate-200 bg-white p-4 font-mono text-sm leading-relaxed text-slate-800 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          ></pre>
+        </div>
       </div>
     </div>
 
@@ -764,6 +930,7 @@
       </button>
     </div>
 
-    <script type="module" src="/static/js/app.js"></script>
+    <script src="/static/js/components/crontab_page.js"></script>
+    <script type="module" src="/static/js/app.bundle.js"></script>
   </body>
 </html>
